@@ -15,12 +15,13 @@ Base = declarative_base()
 
 # Engine and session factory
 engine = None
+async_session_maker = None
 AsyncSessionLocal = None
 
 
 async def init_db():
     """Initialize database engine and create tables."""
-    global engine, AsyncSessionLocal
+    global engine, async_session_maker, AsyncSessionLocal
 
     # Convert PostgreSQL URL to async driver
     db_url = settings.postgres_url.replace("postgresql://", "postgresql+asyncpg://")
@@ -31,10 +32,12 @@ async def init_db():
         future=True,
     )
 
-    AsyncSessionLocal = async_sessionmaker(
+    async_session_maker = async_sessionmaker(
         engine,
         expire_on_commit=False,
     )
+    
+    AsyncSessionLocal = async_session_maker
 
     logger.info("Database initialized")
 

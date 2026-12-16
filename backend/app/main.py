@@ -13,6 +13,7 @@ from app.config import settings
 from app.database import init_db
 from app.logging_config import setup_logging
 from app.routers import health, integrations, wallboard, sync, stream
+from app.scheduler import initialize_scheduler, shutdown_scheduler
 
 setup_logging(settings.log_level)
 logger = logging.getLogger(__name__)
@@ -23,7 +24,9 @@ async def lifespan(app: FastAPI):
     """Handle startup and shutdown events."""
     logger.info("Starting SOC Wallboard backend")
     await init_db()
+    await initialize_scheduler()
     yield
+    await shutdown_scheduler()
     logger.info("Shutting down SOC Wallboard backend")
 
 
